@@ -1,0 +1,53 @@
+.kicker {
+  margin: 0 0 4px;
+  color: var(--color-primary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.saveError {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 11px;
+  color: #75322f;
+  border: 1px solid rgba(185, 74, 68, 0.24);
+  border-radius: 13px;
+  background: var(--color-danger-soft);
+}
+
+.saveError p {
+  flex: 1;
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.retry {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-danger);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+

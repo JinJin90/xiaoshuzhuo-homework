@@ -1,0 +1,143 @@
+.app {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  padding: 20px 24px 48px;
+}
+
+.ambientOne,
+.ambientTwo {
+  position: fixed;
+  z-index: -1;
+  border-radius: 999px;
+  pointer-events: none;
+  filter: blur(2px);
+}
+
+.ambientOne {
+  top: -220px;
+  left: -180px;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, rgba(242, 178, 79, 0.16), transparent 68%);
+}
+
+.ambientTwo {
+  right: -240px;
+  bottom: -220px;
+  width: 620px;
+  height: 620px;
+  background: radial-gradient(circle, rgba(36, 107, 85, 0.12), transparent 68%);
+}
+
+.header {
+  display: flex;
+  max-width: 1120px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 auto;
+  padding: 4px 0 24px;
+}
+
+.brand {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 11px;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.brandMark {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  color: #fff;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #2e7b63, #1e5c49);
+  box-shadow: 0 10px 22px rgba(31, 92, 73, 0.24);
+  transform: rotate(-3deg);
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.16;
+}
+
+.brandText strong {
+  font-size: 1.06rem;
+  letter-spacing: -0.02em;
+}
+
+.brandText span {
+  margin-top: 3px;
+  color: var(--color-muted);
+  font-size: 0.71rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+
+.localBadge {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  color: var(--color-primary-strong);
+  border: 1px solid rgba(36, 107, 85, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.78);
+  box-shadow: 0 5px 14px rgba(34, 53, 46, 0.05);
+  font-size: 0.78rem;
+  font-weight: 700;
+  backdrop-filter: blur(10px);
+}
+
+.main {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.footer {
+  max-width: 760px;
+  margin: 28px auto 0;
+  padding: 0 12px;
+  text-align: center;
+}
+
+.footer p {
+  margin: 0;
+  color: #78867f;
+  font-size: 0.76rem;
+  line-height: 1.7;
+}
+
+@media (max-width: 640px) {
+  .app {
+    padding: 14px 16px 36px;
+  }
+
+  .header {
+    padding-bottom: 18px;
+  }
+
+  .localBadge {
+    min-height: 36px;
+    padding: 0 10px;
+  }
+
+  .localBadge span {
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .localBadge span {
+    max-width: 94px;
+    line-height: 1.25;
+  }
+}
+
