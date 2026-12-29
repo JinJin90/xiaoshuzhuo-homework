@@ -92,6 +92,11 @@ test('今日作业、打卡、持久化和历史回顾在完整流程中正常',
   await openToday(page);
   await expect(page.getByText('今天还没有作业')).toBeVisible();
   await expect(page.getByTestId('progress-count')).toContainText('0 / 0 项');
+  const ocrButton = page.getByRole('button', { name: '截图识别' });
+  await expect(ocrButton).toBeVisible();
+  const ocrButtonBox = await ocrButton.boundingBox();
+  expect(ocrButtonBox?.width).toBeGreaterThanOrEqual(44);
+  expect(ocrButtonBox?.height).toBeGreaterThanOrEqual(44);
 
   await page.getByRole('radio', { name: '数学' }).locator('..').click();
   await expect(page.getByRole('radio', { name: '数学' })).toBeChecked();

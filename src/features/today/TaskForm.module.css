@@ -61,6 +61,53 @@
   font-weight: 700;
 }
 
+.fieldHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.fieldHeader .label {
+  margin-bottom: 0;
+}
+
+.ocrButton {
+  display: inline-flex;
+  min-height: 44px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  color: var(--color-primary-strong);
+  border: 1px solid rgba(36, 107, 85, 0.22);
+  border-radius: 13px;
+  background: var(--color-primary-soft);
+  font-size: 0.79rem;
+  font-weight: 800;
+}
+
+.ocrButton:hover:not(:disabled) {
+  color: #fff;
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  transform: translateY(-1px);
+}
+
+.ocrButton:disabled {
+  cursor: wait;
+  opacity: 0.66;
+}
+
+.ocrHint {
+  margin: 0 0 9px;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
 .subjectGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -162,6 +209,128 @@
   border-color: var(--color-danger);
 }
 
+.ocrProgress {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid rgba(36, 107, 85, 0.14);
+  border-radius: 14px;
+  background: #f5faf7;
+}
+
+.ocrProgressTop {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.ocrProgressTop > span:nth-child(2) {
+  flex: 1;
+}
+
+.ocrProgressTop strong {
+  color: var(--color-primary-strong);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ocrSpinner {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  border: 2px solid rgba(36, 107, 85, 0.18);
+  border-top-color: var(--color-primary);
+  border-radius: 999px;
+  animation: ocrSpin 800ms linear infinite;
+}
+
+.ocrProgressTrack {
+  height: 7px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(36, 107, 85, 0.12);
+}
+
+.ocrProgressTrack span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light));
+  transition: width 180ms ease;
+}
+
+.ocrFileName {
+  margin: 7px 0 0;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ocrSuccess {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 10px 11px;
+  color: var(--color-success);
+  border: 1px solid rgba(49, 136, 102, 0.18);
+  border-radius: 13px;
+  background: #f1faf5;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.ocrError {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 11px;
+  color: #75322f;
+  border: 1px solid rgba(185, 74, 68, 0.24);
+  border-radius: 13px;
+  background: var(--color-danger-soft);
+}
+
+.ocrErrorText {
+  flex: 1;
+  min-width: 0;
+}
+
+.ocrErrorText p,
+.ocrErrorText span {
+  margin: 0;
+}
+
+.ocrErrorText p {
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.ocrErrorText span {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  color: #9a5c57;
+  font-size: 0.68rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ocrErrorActions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+}
+
 .fieldError {
   margin: 7px 0 0;
   color: var(--color-danger);
@@ -251,6 +420,36 @@
 
   .speedHint {
     display: none;
+  }
+
+  .ocrError {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .ocrErrorText {
+    min-width: calc(100% - 32px);
+  }
+
+  .ocrErrorActions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@keyframes ocrSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocrSpinner {
+    animation: none;
+  }
+
+  .ocrProgressTrack span {
+    transition: none;
   }
 }
 

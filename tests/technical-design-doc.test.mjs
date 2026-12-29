@@ -9,6 +9,7 @@ const repositoryRoot = path.resolve(
   '..',
 );
 const planPath = path.join(repositoryRoot, 'docs', 'TECHNICAL_DESIGN.md');
+const productPath = path.join(repositoryRoot, 'PRODUCT_DESIGN.md');
 
 test('技术方案位于 docs 目录并关联产品设计文档', async () => {
   const content = await readFile(planPath, 'utf8');
@@ -43,4 +44,18 @@ test('技术方案覆盖数据、离线和交付验证方案', async () => {
       `缺少必要章节：${requiredTopic}`,
     );
   }
+});
+
+test('产品与技术方案包含本地截图识别能力并保持隐私边界', async () => {
+  const [productContent, planContent] = await Promise.all([
+    readFile(productPath, 'utf8'),
+    readFile(planPath, 'utf8'),
+  ]);
+
+  assert.match(productContent, /### 5\.6 作业截图识别/);
+  assert.match(productContent, /图片只在本机内存中临时处理，不上传/);
+  assert.match(planContent, /Tesseract\.js \+ 本地 `chi_sim` \/ `eng` 语言包/);
+  assert.match(planContent, /### 5\.4 作业截图识别/);
+  assert.match(planContent, /原图只在当前页面内存中处理，不上传到远端/);
+  assert.match(planContent, /截图本身不进入缓存/);
 });

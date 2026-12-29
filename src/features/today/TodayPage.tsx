@@ -24,10 +24,12 @@ import {
   type Task,
   type TaskInput,
 } from '../../domain/task';
+import type { ScreenshotOcrService } from '../../services/screenshotOcr';
 
 interface TodayPageProps {
   repository: TaskRepository;
   dateKey: string;
+  ocrService: ScreenshotOcrService;
 }
 
 interface ActionError {
@@ -35,7 +37,11 @@ interface ActionError {
   retry: () => void;
 }
 
-export function TodayPage({ repository, dateKey }: TodayPageProps) {
+export function TodayPage({
+  repository,
+  dateKey,
+  ocrService,
+}: TodayPageProps) {
   const queryByDate = useCallback(
     () => repository.getByDate(dateKey),
     [repository, dateKey],
@@ -225,7 +231,7 @@ export function TodayPage({ repository, dateKey }: TodayPageProps) {
       ) : null}
 
       <div className={styles.layout}>
-        <TaskForm onAdd={handleAdd} />
+        <TaskForm onAdd={handleAdd} ocrService={ocrService} />
         <TaskList
           tasks={tasks}
           pendingTaskId={pendingTaskId}

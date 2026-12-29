@@ -7,15 +7,21 @@ import type { TaskRepository } from '../data/taskRepository';
 import { systemDateService, type DateService } from '../domain/date';
 import { HistoryPage } from '../features/history/HistoryPage';
 import { TodayPage } from '../features/today/TodayPage';
+import {
+  screenshotOcrService,
+  type ScreenshotOcrService,
+} from '../services/screenshotOcr';
 
 interface AppProps {
   repository?: TaskRepository;
   dateService?: DateService;
+  ocrService?: ScreenshotOcrService;
 }
 
 export default function App({
   repository = taskRepository,
   dateService = systemDateService,
+  ocrService = screenshotOcrService,
 }: AppProps) {
   const todayKey = useTodayKey(dateService);
   const route = useHashRoute();
@@ -45,7 +51,12 @@ export default function App({
 
       <main className={styles.main}>
         {isToday ? (
-          <TodayPage key={todayKey} repository={repository} dateKey={todayKey} />
+          <TodayPage
+            key={todayKey}
+            repository={repository}
+            dateKey={todayKey}
+            ocrService={ocrService}
+          />
         ) : (
           <HistoryPage
             repository={repository}

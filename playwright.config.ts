@@ -35,6 +35,7 @@ export default defineConfig({
         isMobile: true,
         hasTouch: true,
       },
+      testIgnore: ['**/screenshot-ocr.spec.ts'],
     },
     {
       name: 'tablet',
@@ -42,6 +43,7 @@ export default defineConfig({
         viewport: { width: 768, height: 1024 },
         hasTouch: true,
       },
+      testIgnore: ['**/screenshot-ocr.spec.ts'],
     },
     {
       name: 'desktop',
