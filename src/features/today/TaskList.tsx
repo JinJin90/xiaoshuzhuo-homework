@@ -83,68 +83,63 @@ export function TaskList({
                   task.completed ? styles.done : ''
                 }`}
               >
-                <div className={styles.itemMain}>
-                  <span
-                    className={`${styles.subject} ${
-                      SUBJECT_CLASS[task.subject]
-                    }`}
-                  >
-                    {SUBJECT_LABELS[task.subject]}
-                  </span>
+                <span
+                  className={`${styles.subject} ${
+                    SUBJECT_CLASS[task.subject]
+                  }`}
+                >
+                  {SUBJECT_LABELS[task.subject]}
+                </span>
+                <div className={styles.contentWrap}>
                   <p className={styles.content}>{task.content}</p>
-                  <div className={styles.tools}>
-                    <button
-                      type="button"
-                      className={styles.iconButton}
-                      aria-label={`修改：${task.content}`}
-                      title="修改作业"
-                      onClick={() => onEdit(task)}
-                    >
-                      <EditIcon width="18" height="18" />
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.iconButton}
-                      aria-label={`删除：${task.content}`}
-                      title="删除作业"
-                      onClick={() => onDelete(task)}
-                    >
-                      <TrashIcon width="18" height="18" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className={styles.itemFooter}>
                   {task.completed ? (
                     <span className={styles.completedTime}>
                       <ClockIcon width="15" height="15" />
                       {completedTime ? `完成于 ${completedTime}` : '已完成'}
                     </span>
-                  ) : (
-                    <span className={styles.pendingHint}>完成后点这里打卡</span>
-                  )}
+                  ) : null}
+                </div>
+                <div className={styles.tools}>
                   <button
                     type="button"
-                    className={`${styles.checkButton} ${
-                      task.completed ? styles.undoButton : ''
-                    }`}
-                    aria-label={
-                      task.completed
-                        ? `撤销打卡：${task.content}`
-                        : `完成打卡：${task.content}`
-                    }
-                    aria-pressed={task.completed}
-                    onClick={() => onToggle(task)}
-                    disabled={pending}
+                    className={styles.iconButton}
+                    aria-label={`修改：${task.content}`}
+                    title="修改作业"
+                    onClick={() => onEdit(task)}
                   >
-                    <CheckIcon width="19" height="19" />
-                    {pending
-                      ? '正在保存…'
-                      : task.completed
-                        ? '撤销打卡'
-                        : '完成打卡'}
+                    <EditIcon width="18" height="18" />
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.iconButton}
+                    aria-label={`删除：${task.content}`}
+                    title="删除作业"
+                    onClick={() => onDelete(task)}
+                  >
+                    <TrashIcon width="18" height="18" />
                   </button>
                 </div>
+                <button
+                  type="button"
+                  className={`${styles.checkButton} ${
+                    task.completed ? styles.undoButton : ''
+                  }`}
+                  aria-label={
+                    task.completed
+                      ? `撤销打卡：${task.content}`
+                      : `完成打卡：${task.content}`
+                  }
+                  aria-pressed={task.completed}
+                  onClick={() => onToggle(task)}
+                  disabled={pending}
+                >
+                  <CheckIcon width="18" height="18" />
+                  {pending
+                    ? '正在保存…'
+                    : task.completed
+                      ? '撤销打卡'
+                      : '完成打卡'}
+                </button>
               </li>
             );
           })}
