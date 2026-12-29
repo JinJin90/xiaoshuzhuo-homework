@@ -4,6 +4,7 @@ import {
   formatCompletedTime,
   formatDateHeading,
   formatHistoryDate,
+  formatHistoryDateFull,
   millisecondsUntilNextDay,
   parseDateKey,
   toDateKey,
@@ -25,6 +26,9 @@ describe('本地日期服务', () => {
     expect(formatHistoryDate('2026-12-29', '2026-12-29')).toBe('今天');
     expect(formatHistoryDate('2026-12-28', '2026-12-29')).toBe('昨天');
     expect(formatHistoryDate('2026-12-26', '2026-12-29')).toBe('12月26日 · 星期六');
+    expect(formatHistoryDateFull('2026-12-26')).toBe(
+      '2026年12月26日 · 星期六',
+    );
   });
 
   it('把完成时间转换为设备本地时分', () => {

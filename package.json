@@ -7,13 +7,16 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "icons": "node scripts/generate-icons.mjs",
+    "check:pwa": "node scripts/check-pwa.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "npm run test:unit && npm run test:docs",
     "test:unit": "vitest run",
     "test:docs": "node --test tests/technical-design-doc.test.mjs",
     "test:e2e": "npm run build && playwright test",
-    "verify": "npm run lint && npm run typecheck && npm run test && npm run build"
+    "verify": "npm run lint && npm run typecheck && npm run test && npm run build && npm run check:pwa",
+    "verify:all": "npm run verify && npm run test:e2e"
   },
   "dependencies": {
     "date-fns": "4.1.0",

@@ -1,9 +1,11 @@
 import styles from './App.module.css';
 import { useTodayKey } from './hooks/useTodayKey';
-import { BookOpenIcon, ShieldIcon } from '../components/icons';
+import { useHashRoute } from './useHashRoute';
+import { BookOpenIcon, HistoryIcon, HomeIcon, ShieldIcon } from '../components/icons';
 import { taskRepository } from '../data/client';
 import type { TaskRepository } from '../data/taskRepository';
 import { systemDateService, type DateService } from '../domain/date';
+import { HistoryPage } from '../features/history/HistoryPage';
 import { TodayPage } from '../features/today/TodayPage';
 
 interface AppProps {
@@ -16,6 +18,8 @@ export default function App({
   dateService = systemDateService,
 }: AppProps) {
   const todayKey = useTodayKey(dateService);
+  const route = useHashRoute();
+  const isToday = route.page === 'today';
 
   return (
     <div className={styles.app}>
@@ -40,7 +44,15 @@ export default function App({
       </header>
 
       <main className={styles.main}>
-        <TodayPage key={todayKey} repository={repository} dateKey={todayKey} />
+        {isToday ? (
+          <TodayPage key={todayKey} repository={repository} dateKey={todayKey} />
+        ) : (
+          <HistoryPage
+            repository={repository}
+            dateKey={route.dateKey}
+            todayKey={todayKey}
+          />
+        )}
       </main>
 
       <footer className={styles.footer}>
@@ -48,6 +60,27 @@ export default function App({
           作业与打卡记录只保存在这台设备的当前浏览器中。清除站点数据或更换设备后，记录不会自动恢复。
         </p>
       </footer>
+
+      <nav className={styles.bottomNav} aria-label="主要导航">
+        <a
+          className={`${styles.navLink} ${isToday ? styles.navLinkActive : ''}`}
+          href="#/"
+          aria-current={isToday ? 'page' : undefined}
+        >
+          <HomeIcon width="19" height="19" />
+          今日作业
+        </a>
+        <a
+          className={`${styles.navLink} ${
+            route.page === 'history' ? styles.navLinkActive : ''
+          }`}
+          href="#/history"
+          aria-current={route.page === 'history' ? 'page' : undefined}
+        >
+          <HistoryIcon width="19" height="19" />
+          历史记录
+        </a>
+      </nav>
     </div>
   );
 }

@@ -1,0 +1,534 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.hero,
+.detailHero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(26px, 4vw, 40px);
+  border: 1px solid rgba(36, 107, 85, 0.12);
+  border-radius: 32px;
+  background:
+    linear-gradient(135deg, rgba(255, 253, 248, 0.98), rgba(241, 247, 236, 0.96)),
+    var(--color-surface);
+  box-shadow: var(--shadow-hero);
+}
+
+.hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.heroShape {
+  position: absolute;
+  top: -96px;
+  right: 10%;
+  width: 240px;
+  height: 240px;
+  border-radius: 999px;
+  background: rgba(233, 166, 66, 0.12);
+  pointer-events: none;
+}
+
+.hero > div,
+.dayCount {
+  position: relative;
+  z-index: 1;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  color: var(--color-primary);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.title,
+.detailTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: clamp(2rem, 4.4vw, 3.45rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+.subtitle,
+.detailDate {
+  max-width: 560px;
+  margin: 14px 0 0;
+  color: var(--color-muted);
+  line-height: 1.65;
+}
+
+.dayCount {
+  flex: 0 0 auto;
+  padding: 11px 15px;
+  color: var(--color-primary-strong);
+  border: 1px solid rgba(36, 107, 85, 0.14);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.74);
+  font-size: 0.84rem;
+  font-weight: 700;
+  backdrop-filter: blur(10px);
+}
+
+.dayCount strong {
+  font-size: 1.1rem;
+}
+
+.dayList,
+.taskList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dayCard {
+  display: grid;
+  grid-template-columns: minmax(190px, 0.7fr) minmax(220px, 1.3fr) auto;
+  align-items: center;
+  gap: 24px;
+  min-height: 108px;
+  padding: 22px 24px;
+  color: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  background: var(--color-surface);
+  box-shadow: 0 10px 28px rgba(36, 58, 49, 0.05);
+  text-decoration: none;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.dayCard:hover {
+  border-color: rgba(36, 107, 85, 0.26);
+  box-shadow: 0 16px 34px rgba(36, 58, 49, 0.09);
+  transform: translateY(-2px);
+}
+
+.dateBlock {
+  display: flex;
+  flex-direction: column;
+}
+
+.relativeDate {
+  color: var(--color-ink);
+  font-size: 1.12rem;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+
+.fullDate {
+  margin-top: 6px;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.dayProgress {
+  min-width: 0;
+}
+
+.dayProgressTop,
+.detailProgressTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 11px;
+}
+
+.dayCountText {
+  margin: 0;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.dayCountText strong {
+  font-size: 1.25rem;
+}
+
+.dayCountText span {
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.statusBadge {
+  padding: 5px 9px;
+  color: #6a5a31;
+  border-radius: 999px;
+  background: #f4efe2;
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.statusComplete {
+  color: var(--color-success);
+  background: var(--color-primary-soft);
+}
+
+.chevron {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  color: var(--color-primary);
+  border-radius: 14px;
+  background: var(--color-primary-soft);
+}
+
+.statePanel,
+.emptyPanel {
+  display: flex;
+  min-height: 330px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  text-align: center;
+  border: 1px solid var(--color-border);
+  border-radius: 26px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.statePanel h2,
+.emptyPanel h2 {
+  margin: 15px 0 7px;
+  color: var(--color-ink);
+  font-size: 1.15rem;
+}
+
+.statePanel p,
+.emptyPanel p {
+  max-width: 400px;
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.65;
+}
+
+.stateIcon,
+.emptyIcon {
+  display: grid;
+  width: 68px;
+  height: 68px;
+  place-items: center;
+  color: var(--color-primary);
+  border-radius: 22px;
+  background: var(--color-primary-soft);
+}
+
+.errorIcon {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+.retryButton,
+.homeLink {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 7px;
+  margin-top: 18px;
+  padding: 0 18px;
+  color: #fff;
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-primary);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.backRow {
+  display: flex;
+}
+
+.backLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  color: var(--color-primary-strong);
+  border-radius: 12px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  background: var(--color-primary-soft);
+}
+
+.detailHero {
+  background:
+    radial-gradient(circle at 86% 8%, rgba(233, 166, 66, 0.14), transparent 15rem),
+    linear-gradient(135deg, #fffdf8, #edf7f1);
+}
+
+.detailProgress {
+  max-width: 560px;
+  margin-top: 24px;
+  padding: 17px;
+  border: 1px solid rgba(36, 107, 85, 0.1);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.66);
+}
+
+.detailProgressTop {
+  margin-bottom: 10px;
+}
+
+.detailProgressTop p {
+  margin: 0;
+  color: var(--color-ink);
+}
+
+.detailProgressTop strong {
+  font-size: 1.25rem;
+}
+
+.detailProgressTop span {
+  color: var(--color-primary-strong);
+  font-weight: 900;
+}
+
+.detailCard {
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 26px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.detailCardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.cardKicker {
+  margin: 0 0 5px;
+  color: var(--color-primary);
+  font-size: 0.73rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.detailCardHeader h2 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 1.22rem;
+}
+
+.itemCount {
+  padding: 6px 10px;
+  color: var(--color-primary-strong);
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.taskItem {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 13px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 17px;
+  background: #fff;
+}
+
+.taskDone {
+  border-color: rgba(49, 136, 102, 0.22);
+  background: #f3faf6;
+}
+
+.taskCheck {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  color: transparent;
+  border: 1.5px solid rgba(34, 53, 46, 0.18);
+  border-radius: 11px;
+  background: #fff;
+}
+
+.taskCheckDone {
+  color: #fff;
+  border-color: var(--color-success);
+  background: var(--color-success);
+}
+
+.taskBody {
+  min-width: 0;
+}
+
+.taskMeta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 5px;
+}
+
+.subject {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.chinese {
+  color: #a64535;
+  background: #fbe8e3;
+}
+
+.math {
+  color: #2c6390;
+  background: #e5f1fa;
+}
+
+.english {
+  color: #7a4a97;
+  background: #f1e7f8;
+}
+
+.other {
+  color: #78601f;
+  background: #f7eecf;
+}
+
+.doneLabel,
+.undoneLabel {
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.doneLabel {
+  color: var(--color-success);
+}
+
+.undoneLabel {
+  color: #a47428;
+}
+
+.taskContent {
+  margin: 0;
+  color: var(--color-ink);
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.taskTime {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--color-muted);
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.taskDone .taskTime {
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.emptyDay {
+  display: flex;
+  min-height: 180px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--color-muted);
+  border: 1.5px dashed rgba(36, 107, 85, 0.2);
+  border-radius: 17px;
+  background: #fbfcf8;
+}
+
+.emptyDay p {
+  margin: 0;
+}
+
+.emptyDay a {
+  min-height: 44px;
+  padding: 11px 14px;
+  color: var(--color-primary-strong);
+  font-weight: 800;
+}
+
+@media (max-width: 720px) {
+  .hero {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dayCard {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+  }
+
+  .dateBlock {
+    grid-column: 1 / -1;
+  }
+
+  .chevron {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .taskItem {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .taskTime {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 520px) {
+  .hero,
+  .detailHero {
+    padding: 24px 20px;
+    border-radius: 26px;
+  }
+
+  .dayCard {
+    padding: 18px;
+  }
+
+  .detailCard {
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dayCard {
+    transition: none;
+  }
+}
+

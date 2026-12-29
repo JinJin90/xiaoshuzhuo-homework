@@ -54,6 +54,11 @@ export function formatHistoryDate(dateKey: string, todayKey: string): string {
   return `${format(date, 'M月d日')} · ${format(date, 'EEEE', { locale: zhCN })}`;
 }
 
+export function formatHistoryDateFull(dateKey: string): string {
+  const date = parseDateKey(dateKey);
+  return `${format(date, 'yyyy年M月d日')} · ${format(date, 'EEEE', { locale: zhCN })}`;
+}
+
 export function formatCompletedTime(isoTime: string): string {
   const date = new Date(isoTime);
 

@@ -185,10 +185,10 @@ describe('今日作业页面', () => {
     expect(await screen.findByText(/暂时无法读取本地作业/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '重新读取' }));
 
-    expect(
-      await screen.findByRole('heading', { name: '今天的学习清单' }),
-    ).toBeInTheDocument();
     expect(await screen.findByText('今天还没有作业')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: '今天的学习清单' }),
+    ).toBeInTheDocument();
   });
 });
 
