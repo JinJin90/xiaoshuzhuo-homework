@@ -14,7 +14,7 @@ async function addTask(page: Page, content: string, priority = '普通') {
   ).toBeVisible();
 }
 
-test('添加区域可以收起，优先级会影响默认显示顺序', async ({ page }) => {
+test('添加区域可左右收起并扩大列表，优先级会影响默认显示顺序', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('progress-count')).toBeVisible();
 
@@ -34,12 +34,17 @@ test('添加区域可以收起，优先级会影响默认显示顺序', async ({
     page.locator('li', { hasText: '优先作业' }).getByText('优先', { exact: true }),
   ).toBeVisible();
 
+  const taskList = page.locator('section[aria-labelledby="task-list-title"]');
+  const expandedListWidth = (await taskList.boundingBox())?.width ?? 0;
   await page.getByRole('button', { name: '收起' }).click();
   await expect(page.getByLabel('作业内容')).toHaveCount(0);
   await expect(page.getByRole('button', { name: '展开' })).toHaveAttribute(
     'aria-expanded',
     'false',
   );
+  await expect
+    .poll(async () => (await taskList.boundingBox())?.width ?? 0)
+    .toBeGreaterThan(expandedListWidth + 80);
   await page.getByRole('button', { name: '展开' }).click();
   await expect(page.getByLabel('作业内容')).toBeVisible();
 });

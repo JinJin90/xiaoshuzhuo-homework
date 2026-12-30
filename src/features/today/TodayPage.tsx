@@ -61,6 +61,7 @@ export function TodayPage({
   const [revisingTask, setRevisingTask] = useState<Task | null>(null);
   const [pendingTaskId, setPendingTaskId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<ActionError | null>(null);
+  const [formExpanded, setFormExpanded] = useState(true);
 
   useEffect(
     () => () => {
@@ -281,8 +282,17 @@ export function TodayPage({
         </p>
       ) : null}
 
-      <div className={styles.layout}>
-        <TaskForm onAddMany={handleAddMany} ocrService={ocrService} />
+      <div
+        className={`${styles.layout} ${
+          formExpanded ? '' : styles.layoutCollapsed
+        }`}
+      >
+        <TaskForm
+          onAddMany={handleAddMany}
+          ocrService={ocrService}
+          expanded={formExpanded}
+          onToggleExpanded={() => setFormExpanded((current) => !current)}
+        />
         <TaskList
           tasks={tasks}
           pendingTaskId={pendingTaskId}

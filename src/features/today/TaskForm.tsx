@@ -32,8 +32,8 @@ import {
 import {
   AlertCircleIcon,
   CheckIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   CloseIcon,
   PlusIcon,
   RotateCcwIcon,
@@ -55,6 +55,8 @@ interface SubmitError {
 interface TaskFormProps {
   onAddMany: (drafts: TaskInput[]) => Promise<void>;
   ocrService: ScreenshotOcrService;
+  expanded: boolean;
+  onToggleExpanded: () => void;
 }
 
 type OcrUiState =
@@ -75,7 +77,12 @@ interface MultiTaskCandidate {
   fillText: string;
 }
 
-export function TaskForm({ onAddMany, ocrService }: TaskFormProps) {
+export function TaskForm({
+  onAddMany,
+  ocrService,
+  expanded,
+  onToggleExpanded,
+}: TaskFormProps) {
   const [subject, setSubject] = useState<Subject>('chinese');
   const [priority, setPriority] = useState<Priority>('medium');
   const [content, setContent] = useState('');
@@ -83,7 +90,6 @@ export function TaskForm({ onAddMany, ocrService }: TaskFormProps) {
   const [submitError, setSubmitError] = useState<SubmitError | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [ocrState, setOcrState] = useState<OcrUiState>({ phase: 'idle' });
-  const [expanded, setExpanded] = useState(true);
   const [multiTaskCandidate, setMultiTaskCandidate] =
     useState<MultiTaskCandidate | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -307,11 +313,34 @@ export function TaskForm({ onAddMany, ocrService }: TaskFormProps) {
     });
   };
 
+  if (!expanded) {
+    return (
+      <section
+        className={`${styles.card} ${styles.collapsedRail}`}
+        aria-label="添加作业已收起"
+      >
+        <button
+          type="button"
+          className={styles.expandRailButton}
+          aria-label="展开"
+          aria-expanded="false"
+          aria-controls="task-form-panel"
+          onClick={onToggleExpanded}
+        >
+          <span className={styles.railIcon} aria-hidden="true">
+            <PlusIcon width="20" height="20" />
+          </span>
+          <span className={styles.railLabel}>添加作业</span>
+          <span className={styles.railArrow} aria-hidden="true">
+            <ChevronRightIcon width="18" height="18" />
+          </span>
+        </button>
+      </section>
+    );
+  }
+
   return (
-    <section
-      className={`${styles.card} ${expanded ? '' : styles.collapsed}`}
-      aria-labelledby="task-form-title"
-    >
+    <section className={styles.card} aria-labelledby="task-form-title">
       <div className={styles.header}>
         <div>
           <p className={styles.kicker}>家长填写</p>
@@ -323,28 +352,23 @@ export function TaskForm({ onAddMany, ocrService }: TaskFormProps) {
           <button
             type="button"
             className={styles.collapseButton}
-            aria-expanded={expanded}
+            aria-expanded="true"
             aria-controls="task-form-panel"
-            onClick={() => setExpanded((current) => !current)}
+            onClick={onToggleExpanded}
             disabled={submitting || recognizing}
           >
-            {expanded ? '收起' : '展开'}
-            {expanded ? (
-              <ChevronUpIcon width="16" height="16" />
-            ) : (
-              <ChevronDownIcon width="16" height="16" />
-            )}
+            <ChevronLeftIcon width="16" height="16" />
+            收起
           </button>
         </div>
       </div>
 
-      {expanded ? (
-        <form
-          id="task-form-panel"
-          className={styles.form}
-          onSubmit={handleSubmit}
-          noValidate
-        >
+      <form
+        id="task-form-panel"
+        className={styles.form}
+        onSubmit={handleSubmit}
+        noValidate
+      >
         <fieldset className={styles.fieldset}>
           <legend className={styles.label}>选择科目</legend>
           <div className={styles.subjectGrid}>
@@ -586,8 +610,7 @@ export function TaskForm({ onAddMany, ocrService }: TaskFormProps) {
           <PlusIcon />
           {submitting ? '正在添加…' : '添加作业'}
         </button>
-        </form>
-      ) : null}
+      </form>
 
       {multiTaskCandidate ? (
         <MultiTaskConfirmDialog

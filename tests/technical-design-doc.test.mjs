@@ -67,6 +67,7 @@ test('产品与技术方案覆盖多任务、优先级、排序和订正返修',
   ]);
 
   assert.match(productContent, /优先级提供“优先、普通、稍后”/);
+  assert.match(productContent, /左右收起和展开/);
   assert.match(productContent, /作业卡片支持上下拖动排序/);
   assert.match(productContent, /标记待订正/);
   assert.match(planContent, /revisionCount: number/);

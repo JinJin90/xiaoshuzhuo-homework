@@ -169,6 +169,14 @@
   grid-template-columns: minmax(300px, 0.72fr) minmax(0, 1.35fr);
   gap: 16px;
   align-items: start;
+  transition:
+    grid-template-columns 220ms ease,
+    gap 220ms ease;
+}
+
+.layoutCollapsed {
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 12px;
 }
 
 .notice {
@@ -271,6 +279,10 @@
   .layout {
     grid-template-columns: 1fr;
   }
+
+  .layoutCollapsed {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 560px) {
@@ -291,8 +303,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .notice,
-  .loadingBook {
+  .loadingBook,
+  .layout {
     animation: none;
+    transition: none;
   }
 }
 
