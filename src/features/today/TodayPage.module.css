@@ -1,22 +1,22 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .hero {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(250px, 0.5fr);
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 0.48fr);
+  gap: 14px;
   overflow: hidden;
-  padding: 20px 24px;
+  padding: 14px 18px;
   border: 1px solid rgba(36, 107, 85, 0.12);
-  border-radius: 24px;
+  border-radius: 20px;
   background:
     linear-gradient(135deg, rgba(255, 253, 248, 0.98), rgba(235, 247, 240, 0.96)),
     var(--color-surface);
-  box-shadow: 0 14px 38px rgba(36, 68, 56, 0.08);
+  box-shadow: 0 8px 22px rgba(36, 68, 56, 0.07);
 }
 
 .heroComplete {
@@ -34,18 +34,18 @@
 }
 
 .heroDecorOne {
-  top: -58px;
+  top: -48px;
   right: 16%;
-  width: 130px;
-  height: 130px;
+  width: 100px;
+  height: 100px;
   background: rgba(242, 178, 79, 0.12);
 }
 
 .heroDecorTwo {
-  right: -36px;
-  bottom: -62px;
-  width: 160px;
-  height: 160px;
+  right: -30px;
+  bottom: -48px;
+  width: 120px;
+  height: 120px;
   background: rgba(36, 107, 85, 0.08);
 }
 
@@ -62,14 +62,14 @@
 .dateLine {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  margin: 0 0 8px;
-  padding: 5px 9px;
+  gap: 5px;
+  margin: 0 0 6px;
+  padding: 4px 8px;
   color: var(--color-primary-strong);
   border: 1px solid rgba(36, 107, 85, 0.14);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.68);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 800;
 }
 
@@ -77,21 +77,21 @@
 .title {
   margin: 0;
   color: var(--color-ink);
-  font-size: clamp(1.55rem, 2.7vw, 2.25rem);
-  line-height: 1.1;
-  letter-spacing: -0.035em;
+  font-size: clamp(1.35rem, 2.1vw, 1.85rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
 }
 
 .encouragement {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   max-width: 520px;
-  margin: 7px 0 0;
+  margin: 5px 0 0;
   color: var(--color-muted);
-  font-size: clamp(0.82rem, 1.2vw, 0.94rem);
+  font-size: clamp(0.76rem, 1vw, 0.86rem);
   font-weight: 600;
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 .heroComplete .encouragement {
@@ -101,12 +101,12 @@
 
 .progressCard {
   align-self: stretch;
-  padding: 12px 14px;
+  padding: 9px 12px;
   border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 18px;
+  border-radius: 15px;
   background: rgba(255, 255, 255, 0.7);
   box-shadow:
-    0 10px 24px rgba(34, 71, 57, 0.06),
+    0 7px 18px rgba(34, 71, 57, 0.05),
     inset 0 1px 0 #fff;
   backdrop-filter: blur(12px);
 }
@@ -115,14 +115,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 8px;
+  gap: 10px;
+  margin-bottom: 6px;
 }
 
 .progressLabel {
-  margin: 0 0 2px;
+  margin: 0 0 1px;
   color: var(--color-muted);
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.08em;
 }
@@ -134,40 +134,40 @@
 
 .progressCount strong {
   color: var(--color-ink);
-  font-size: clamp(1.5rem, 2.1vw, 1.9rem);
+  font-size: clamp(1.3rem, 1.8vw, 1.55rem);
   line-height: 1;
 }
 
 .progressCount span {
   color: var(--color-muted);
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 
 .percent {
   display: grid;
-  min-width: 48px;
-  height: 48px;
+  min-width: 42px;
+  height: 42px;
   place-items: center;
   color: var(--color-primary-strong);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--color-primary-soft);
-  font-size: 0.86rem;
+  font-size: 0.78rem;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
 
 .remainingText {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   color: var(--color-muted);
-  font-size: 0.7rem;
-  line-height: 1.4;
+  font-size: 0.64rem;
+  line-height: 1.35;
 }
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(300px, 0.72fr) minmax(0, 1.35fr);
-  gap: 16px;
+  grid-template-columns: minmax(280px, 0.68fr) minmax(0, 1.4fr);
+  gap: 12px;
   align-items: start;
   transition:
     grid-template-columns 220ms ease,
@@ -175,19 +175,19 @@
 }
 
 .layoutCollapsed {
-  grid-template-columns: 58px minmax(0, 1fr);
-  gap: 12px;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 8px;
 }
 
 .notice {
   align-self: center;
-  margin: -4px 0;
-  padding: 9px 16px;
+  margin: -3px 0;
+  padding: 7px 12px;
   color: var(--color-primary-strong);
   border: 1px solid rgba(36, 107, 85, 0.16);
   border-radius: 999px;
   background: var(--color-primary-soft);
-  font-size: 0.84rem;
+  font-size: 0.76rem;
   font-weight: 700;
   animation: noticeIn 180ms ease-out;
 }
@@ -287,12 +287,12 @@
 
 @media (max-width: 560px) {
   .hero {
-    padding: 16px 18px;
-    border-radius: 21px;
+    padding: 12px 14px;
+    border-radius: 17px;
   }
 
   .progressCard {
-    padding: 11px 13px;
+    padding: 8px 10px;
   }
 
   .notice {

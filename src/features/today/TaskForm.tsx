@@ -327,10 +327,6 @@ export function TaskForm({
           aria-controls="task-form-panel"
           onClick={onToggleExpanded}
         >
-          <span className={styles.railIcon} aria-hidden="true">
-            <PlusIcon width="20" height="20" />
-          </span>
-          <span className={styles.railLabel}>添加作业</span>
           <span className={styles.railArrow} aria-hidden="true">
             <ChevronRightIcon width="18" height="18" />
           </span>
@@ -352,13 +348,14 @@ export function TaskForm({
           <button
             type="button"
             className={styles.collapseButton}
+            aria-label="收起"
+            title="收起添加作业"
             aria-expanded="true"
             aria-controls="task-form-panel"
             onClick={onToggleExpanded}
             disabled={submitting || recognizing}
           >
             <ChevronLeftIcon width="16" height="16" />
-            收起
           </button>
         </div>
       </div>

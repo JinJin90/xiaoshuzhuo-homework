@@ -1,7 +1,7 @@
 import styles from './App.module.css';
 import { useTodayKey } from './hooks/useTodayKey';
 import { useHashRoute } from './useHashRoute';
-import { BookOpenIcon, HistoryIcon, HomeIcon, ShieldIcon } from '../components/icons';
+import { BookOpenIcon, HistoryIcon, HomeIcon } from '../components/icons';
 import { taskRepository } from '../data/client';
 import type { TaskRepository } from '../data/taskRepository';
 import { systemDateService, type DateService } from '../domain/date';
@@ -43,10 +43,6 @@ export default function App({
           </span>
         </a>
 
-        <div className={styles.localBadge}>
-          <ShieldIcon width="16" height="16" />
-          <span>数据仅保存在当前浏览器</span>
-        </div>
       </header>
 
       <main className={styles.main}>

@@ -23,15 +23,15 @@ test('桌面首屏紧凑展示头部与当天作业列表', async ({ page }) => 
     .locator('section[aria-labelledby="today-title"]')
     .boundingBox();
   expect(headerBox?.y).toBeGreaterThanOrEqual(0);
-  expect(headerBox?.height).toBeLessThanOrEqual(68);
-  expect(heroBox?.height).toBeLessThanOrEqual(200);
+  expect(headerBox?.height).toBeLessThanOrEqual(50);
+  expect(heroBox?.height).toBeLessThanOrEqual(135);
 
   const taskItems = page.locator('section[aria-labelledby="task-list-title"] li');
   await expect(taskItems).toHaveCount(6);
 
   for (let index = 0; index < 6; index += 1) {
     const itemBox = await taskItems.nth(index).boundingBox();
-    expect(itemBox?.height).toBeLessThanOrEqual(78);
+    expect(itemBox?.height).toBeLessThanOrEqual(62);
   }
 
   const lastItemBox = await taskItems.last().boundingBox();

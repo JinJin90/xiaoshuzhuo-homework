@@ -36,16 +36,17 @@ test('添加区域可左右收起并扩大列表，优先级会影响默认显�
 
   const taskList = page.locator('section[aria-labelledby="task-list-title"]');
   const expandedListWidth = (await taskList.boundingBox())?.width ?? 0;
-  await page.getByRole('button', { name: '收起' }).click();
+  const collapseButton = page.getByRole('button', { name: '收起' });
+  await expect(collapseButton).toHaveText('');
+  await collapseButton.click();
   await expect(page.getByLabel('作业内容')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: '展开' })).toHaveAttribute(
-    'aria-expanded',
-    'false',
-  );
+  const expandButton = page.getByRole('button', { name: '展开' });
+  await expect(expandButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(expandButton).toHaveText('');
   await expect
     .poll(async () => (await taskList.boundingBox())?.width ?? 0)
     .toBeGreaterThan(expandedListWidth + 80);
-  await page.getByRole('button', { name: '展开' }).click();
+  await expandButton.click();
   await expect(page.getByLabel('作业内容')).toBeVisible();
 });
 
