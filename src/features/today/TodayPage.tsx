@@ -58,6 +58,7 @@ export function TodayPage({
   const noticeTimer = useRef<number | undefined>(undefined);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [deletingTask, setDeletingTask] = useState<Task | null>(null);
+  const [revisingTask, setRevisingTask] = useState<Task | null>(null);
   const [pendingTaskId, setPendingTaskId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<ActionError | null>(null);
 
@@ -80,9 +81,12 @@ export function TodayPage({
 
     try {
       await repository.setCompleted(task.id, completed);
+      const completingRevision = task.needsRevision && completed;
       announce(
-        completed
-          ? `「${task.content}」完成打卡`
+        completingRevision
+          ? `「${task.content}」订正完成`
+          : completed
+          ? `「${task.content}」完成打卡，如需返修可点“需要订正”`
           : `已撤销「${task.content}」的打卡`,
       );
     } catch (error) {
@@ -92,6 +96,39 @@ export function TodayPage({
       });
     } finally {
       setPendingTaskId((current) => (current === task.id ? null : current));
+    }
+  };
+
+  const runRevision = async (task: Task) => {
+    setActionError(null);
+    setPendingTaskId(task.id);
+
+    try {
+      await repository.requestRevision(task.id);
+      announce(`「${task.content}」已标记为待订正`);
+    } catch (error) {
+      setActionError({
+        message: getStorageErrorMessage(error),
+        retry: () => void runRevision(task),
+      });
+    } finally {
+      setPendingTaskId((current) => (current === task.id ? null : current));
+    }
+  };
+
+  const runReorder = async (orderedIds: readonly string[]): Promise<boolean> => {
+    setActionError(null);
+
+    try {
+      await repository.reorder(dateKey, orderedIds);
+      announce('作业顺序已更新');
+      return true;
+    } catch (error) {
+      setActionError({
+        message: getStorageErrorMessage(error),
+        retry: () => void runReorder(orderedIds),
+      });
+      return false;
     }
   };
 
@@ -109,9 +146,13 @@ export function TodayPage({
     }
   };
 
-  const handleAdd = async (draft: TaskInput) => {
-    await repository.add(dateKey, draft);
-    announce('作业已添加到今天的清单');
+  const handleAddMany = async (drafts: TaskInput[]) => {
+    await repository.addMany(dateKey, drafts);
+    announce(
+      drafts.length > 1
+        ? `已添加 ${drafts.length} 条作业`
+        : '作业已添加到今天的清单',
+    );
   };
 
   const handleUpdate = async (draft: TaskInput) => {
@@ -132,6 +173,16 @@ export function TodayPage({
     const task = deletingTask;
     setDeletingTask(null);
     void runDelete(task);
+  };
+
+  const handleConfirmRevision = () => {
+    if (!revisingTask) {
+      return;
+    }
+
+    const task = revisingTask;
+    setRevisingTask(null);
+    void runRevision(task);
   };
 
   if (readError) {
@@ -231,13 +282,15 @@ export function TodayPage({
       ) : null}
 
       <div className={styles.layout}>
-        <TaskForm onAdd={handleAdd} ocrService={ocrService} />
+        <TaskForm onAddMany={handleAddMany} ocrService={ocrService} />
         <TaskList
           tasks={tasks}
           pendingTaskId={pendingTaskId}
           onToggle={(task) => void runToggle(task, !task.completed)}
           onEdit={setEditingTask}
           onDelete={setDeletingTask}
+          onRequestRevision={setRevisingTask}
+          onReorder={runReorder}
         />
       </div>
 
@@ -258,6 +311,16 @@ export function TodayPage({
           destructive
           onCancel={() => setDeletingTask(null)}
           onConfirm={handleConfirmDelete}
+        />
+      ) : null}
+
+      {revisingTask ? (
+        <ConfirmDialog
+          title="标记为需要订正？"
+          description={`「${revisingTask.content}」会从已完成变为待订正，今日进度会暂时减少 1 项；订正后再次打卡即可恢复。`}
+          confirmLabel="标记待订正"
+          onCancel={() => setRevisingTask(null)}
+          onConfirm={handleConfirmRevision}
         />
       ) : null}
 

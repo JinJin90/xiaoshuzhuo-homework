@@ -7,12 +7,19 @@ import {
 } from 'react';
 
 import styles from './TaskForm.module.css';
+import { MultiTaskConfirmDialog } from './MultiTaskConfirmDialog';
 import { getStorageErrorMessage } from '../../data/errors';
-import { normalizeRecognizedHomeworkText } from '../../domain/ocr';
 import {
+  extractRecognizedTasks,
+  toRecognizedTaskInputs,
+} from '../../domain/ocr';
+import {
+  PRIORITY_LABELS,
+  PRIORITY_VALUES,
   SUBJECT_LABELS,
   SUBJECT_VALUES,
   validateTaskInput,
+  type Priority,
   type Subject,
   type TaskInput,
   type TaskInputErrors,
@@ -25,6 +32,8 @@ import {
 import {
   AlertCircleIcon,
   CheckIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
   CloseIcon,
   PlusIcon,
   RotateCcwIcon,
@@ -40,11 +49,11 @@ const SUBJECT_BADGES: Record<Subject, string> = {
 
 interface SubmitError {
   message: string;
-  draft: TaskInput;
+  drafts: TaskInput[];
 }
 
 interface TaskFormProps {
-  onAdd: (draft: TaskInput) => Promise<void>;
+  onAddMany: (drafts: TaskInput[]) => Promise<void>;
   ocrService: ScreenshotOcrService;
 }
 
@@ -61,16 +70,26 @@ type OcrUiState =
 
 const ACCEPTED_IMAGE_TYPES = 'image/png,image/jpeg,image/webp,image/bmp';
 
-export function TaskForm({ onAdd, ocrService }: TaskFormProps) {
+interface MultiTaskCandidate {
+  items: TaskInput[];
+  fillText: string;
+}
+
+export function TaskForm({ onAddMany, ocrService }: TaskFormProps) {
   const [subject, setSubject] = useState<Subject>('chinese');
+  const [priority, setPriority] = useState<Priority>('medium');
   const [content, setContent] = useState('');
   const [fieldErrors, setFieldErrors] = useState<TaskInputErrors>({});
   const [submitError, setSubmitError] = useState<SubmitError | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [ocrState, setOcrState] = useState<OcrUiState>({ phase: 'idle' });
+  const [expanded, setExpanded] = useState(true);
+  const [multiTaskCandidate, setMultiTaskCandidate] =
+    useState<MultiTaskCandidate | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const ocrRunId = useRef(0);
   const contentRef = useRef('');
+  const priorityRef = useRef<Priority>('medium');
   const recognizing = ocrState.phase === 'working';
 
   useEffect(
@@ -79,6 +98,15 @@ export function TaskForm({ onAdd, ocrService }: TaskFormProps) {
     },
     [],
   );
+
+  const appendRecognizedText = (text: string): boolean => {
+    const existingContent = contentRef.current.trimEnd();
+    const hadContent = existingContent.length > 0;
+    const nextContent = hadContent ? `${existingContent}\n${text}` : text;
+    contentRef.current = nextContent;
+    setContent(nextContent);
+    return hadContent;
+  };
 
   const recognizeFile = async (file: File) => {
     const runId = ++ocrRunId.current;
@@ -107,40 +135,70 @@ export function TaskForm({ onAdd, ocrService }: TaskFormProps) {
         return;
       }
 
-      const normalizedText = normalizeRecognizedHomeworkText(result.text);
-      if (!normalizedText) {
+      const recognizedItems = result.items?.length
+        ? result.items
+        : extractRecognizedTasks(result.text, result.subject);
+      const fallbackSubject = result.subject ?? subject;
+      const recognizedDrafts = toRecognizedTaskInputs(
+        recognizedItems,
+        fallbackSubject,
+        priorityRef.current,
+      );
+
+      if (recognizedDrafts.length === 0 && result.text.trim()) {
+        recognizedDrafts.push({
+          subject: fallbackSubject,
+          content: result.text.trim(),
+          priority: priorityRef.current,
+        });
+      }
+
+      if (recognizedDrafts.length === 0) {
         throw new ScreenshotOcrError(
           '没有识别到清晰文字，请换一张字更大、更清楚的截图。',
           'EMPTY_RESULT',
         );
       }
 
-      const existingContent = contentRef.current.trimEnd();
-      const hadContent = existingContent.length > 0;
-      const nextContent = hadContent
-        ? `${existingContent}\n${normalizedText}`
-        : normalizedText;
-      contentRef.current = nextContent;
-      setContent(nextContent);
+      if (recognizedDrafts.length > 1) {
+        setMultiTaskCandidate({
+          items: recognizedDrafts,
+          fillText: recognizedDrafts
+            .map(
+              (draft) => `${SUBJECT_LABELS[draft.subject]}：${draft.content}`,
+            )
+            .join('\n'),
+        });
+        setOcrState({
+          phase: 'done',
+          message: `识别到 ${recognizedDrafts.length} 条作业，请确认`,
+        });
+        return;
+      }
+
+      const recognizedDraft = recognizedDrafts[0];
+      const hadContent = appendRecognizedText(recognizedDraft.content);
       setFieldErrors((current) => ({
         ...current,
         content: undefined,
-        ...(!hadContent && result.subject ? { subject: undefined } : {}),
+        ...(!hadContent ? { subject: undefined } : {}),
       }));
       setSubmitError(null);
 
-      const subjectChanged = !hadContent && Boolean(result.subject);
-      if (subjectChanged && result.subject) {
-        setSubject(result.subject);
+      if (!hadContent) {
+        setSubject(recognizedDraft.subject);
       }
+
+      const subjectChanged =
+        !hadContent && recognizedDraft.subject !== subject;
 
       setOcrState({
         phase: 'done',
         message: `${
           hadContent ? '识别结果已追加到作业内容' : '截图内容已填入作业内容'
         }${
-          subjectChanged && result.subject
-            ? `，科目已切换为${SUBJECT_LABELS[result.subject]}`
+          subjectChanged
+            ? `，科目已切换为${SUBJECT_LABELS[recognizedDraft.subject]}`
             : ''
         }`,
       });
@@ -166,20 +224,21 @@ export function TaskForm({ onAdd, ocrService }: TaskFormProps) {
     }
   };
 
-  const submitDraft = async (draft: TaskInput) => {
+  const submitDrafts = async (drafts: TaskInput[]) => {
     setSubmitting(true);
     setSubmitError(null);
 
     try {
-      await onAdd(draft);
+      await onAddMany(drafts);
       contentRef.current = '';
       setContent('');
       setFieldErrors({});
       setOcrState({ phase: 'idle' });
+      setMultiTaskCandidate(null);
     } catch (error) {
       setSubmitError({
         message: getStorageErrorMessage(error),
-        draft,
+        drafts,
       });
     } finally {
       setSubmitting(false);
@@ -188,7 +247,7 @@ export function TaskForm({ onAdd, ocrService }: TaskFormProps) {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const validation = validateTaskInput({ subject, content });
+    const validation = validateTaskInput({ subject, content, priority });
 
     if (!validation.ok) {
       setSubmitError(null);
@@ -196,11 +255,63 @@ export function TaskForm({ onAdd, ocrService }: TaskFormProps) {
       return;
     }
 
-    await submitDraft(validation.data);
+    await submitDrafts([validation.data]);
+  };
+
+  const handleConfirmMultiTasks = async () => {
+    if (!multiTaskCandidate) {
+      return;
+    }
+
+    const itemCount = multiTaskCandidate.items.length;
+    const hadExistingContent = contentRef.current.trim().length > 0;
+    await onAddMany(multiTaskCandidate.items);
+
+    if (!hadExistingContent) {
+      contentRef.current = '';
+      setContent('');
+      setFieldErrors({});
+    }
+
+    setMultiTaskCandidate(null);
+    setSubmitError(null);
+    setOcrState({
+      phase: 'done',
+      message: `已添加 ${itemCount} 条作业${
+        hadExistingContent ? '，原有输入已保留' : ''
+      }`,
+    });
+  };
+
+  const handleFillMultiTasksInstead = () => {
+    if (!multiTaskCandidate) {
+      return;
+    }
+
+    const candidate = multiTaskCandidate;
+    const hadContent = appendRecognizedText(candidate.fillText);
+    const uniqueSubjects = new Set(
+      candidate.items.map((item) => item.subject),
+    );
+
+    if (!hadContent && uniqueSubjects.size === 1) {
+      setSubject(candidate.items[0].subject);
+    }
+
+    setFieldErrors((current) => ({ ...current, content: undefined }));
+    setSubmitError(null);
+    setMultiTaskCandidate(null);
+    setOcrState({
+      phase: 'done',
+      message: `已将 ${candidate.items.length} 条内容填入输入框，请手动调整`,
+    });
   };
 
   return (
-    <section className={styles.card} aria-labelledby="task-form-title">
+    <section
+      className={`${styles.card} ${expanded ? '' : styles.collapsed}`}
+      aria-labelledby="task-form-title"
+    >
       <div className={styles.header}>
         <div>
           <p className={styles.kicker}>家长填写</p>
@@ -208,10 +319,32 @@ export function TaskForm({ onAdd, ocrService }: TaskFormProps) {
             添加今天的作业
           </h2>
         </div>
-        <span className={styles.speedHint}>一分钟内轻松完成</span>
+        <div className={styles.headerActions}>
+          <button
+            type="button"
+            className={styles.collapseButton}
+            aria-expanded={expanded}
+            aria-controls="task-form-panel"
+            onClick={() => setExpanded((current) => !current)}
+            disabled={submitting || recognizing}
+          >
+            {expanded ? '收起' : '展开'}
+            {expanded ? (
+              <ChevronUpIcon width="16" height="16" />
+            ) : (
+              <ChevronDownIcon width="16" height="16" />
+            )}
+          </button>
+        </div>
       </div>
 
-      <form className={styles.form} onSubmit={handleSubmit} noValidate>
+      {expanded ? (
+        <form
+          id="task-form-panel"
+          className={styles.form}
+          onSubmit={handleSubmit}
+          noValidate
+        >
         <fieldset className={styles.fieldset}>
           <legend className={styles.label}>选择科目</legend>
           <div className={styles.subjectGrid}>
@@ -254,6 +387,48 @@ export function TaskForm({ onAdd, ocrService }: TaskFormProps) {
           {fieldErrors.subject ? (
             <p className={styles.fieldError} role="alert">
               {fieldErrors.subject}
+            </p>
+          ) : null}
+        </fieldset>
+
+        <fieldset className={styles.fieldset}>
+          <legend className={styles.label}>优先级</legend>
+          <div className={styles.priorityGrid}>
+            {PRIORITY_VALUES.map((value) => {
+              const selected = priority === value;
+
+              return (
+                <label
+                  key={value}
+                  className={`${styles.priorityOption} ${
+                    selected ? styles.prioritySelected : ''
+                  } ${styles[value]}`}
+                >
+                  <input
+                    type="radio"
+                    name="priority"
+                    value={value}
+                    checked={selected}
+                    onChange={() => {
+                      priorityRef.current = value;
+                      setPriority(value);
+                      setFieldErrors((current) => ({
+                        ...current,
+                        priority: undefined,
+                      }));
+                      setSubmitError(null);
+                    }}
+                    className="sr-only"
+                  />
+                  <span className={styles.priorityDot} aria-hidden="true" />
+                  <span>{PRIORITY_LABELS[value]}</span>
+                </label>
+              );
+            })}
+          </div>
+          {fieldErrors.priority ? (
+            <p className={styles.fieldError} role="alert">
+              {fieldErrors.priority}
             </p>
           ) : null}
         </fieldset>
@@ -385,7 +560,7 @@ export function TaskForm({ onAdd, ocrService }: TaskFormProps) {
               <button
                 type="button"
                 className={styles.retryButton}
-                onClick={() => void submitDraft(submitError.draft)}
+                onClick={() => void submitDrafts(submitError.drafts)}
                 disabled={submitting}
               >
                 <RotateCcwIcon width="15" height="15" />
@@ -411,7 +586,16 @@ export function TaskForm({ onAdd, ocrService }: TaskFormProps) {
           <PlusIcon />
           {submitting ? '正在添加…' : '添加作业'}
         </button>
-      </form>
+        </form>
+      ) : null}
+
+      {multiTaskCandidate ? (
+        <MultiTaskConfirmDialog
+          items={multiTaskCandidate.items}
+          onConfirm={handleConfirmMultiTasks}
+          onFillInstead={handleFillMultiTasksInstead}
+        />
+      ) : null}
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('断网时仍可通过作业截图在本地识别文字并自动选择科目', async ({ page, context }) => {
+test('断网时可从作业截图识别多条作业并确认批量添加', async ({ page, context }) => {
   const capturePage = await context.newPage();
   await capturePage.setViewportSize({ width: 900, height: 420 });
   await capturePage.setContent(`
@@ -20,13 +20,14 @@ test('断网时仍可通过作业截图在本地识别文字并自动选择科�
             font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
           }
           .subject { margin: 0 0 30px; font-size: 54px; font-weight: 700; }
-          .task { margin: 0; font-size: 48px; font-weight: 600; }
+          .task { margin: 0 0 22px; font-size: 48px; font-weight: 600; }
         </style>
       </head>
       <body>
         <main class="sheet">
           <p class="subject">数学</p>
           <p class="task">完成口算练习</p>
+          <p class="task">订正错题</p>
         </main>
       </body>
     </html>
@@ -59,11 +60,21 @@ test('断网时仍可通过作业截图在本地识别文字并自动选择科�
   });
 
   await expect(page.getByRole('progressbar', { name: '截图文字识别进度' })).toBeVisible();
-  await expect(page.getByLabel('作业内容')).toHaveValue(/完成口算练习/, {
+  const confirmDialog = page.getByRole('dialog', { name: '识别到 2 条作业' });
+  await expect(confirmDialog).toBeVisible({
     timeout: 30_000,
   });
-  await expect(page.getByRole('radio', { name: '数学' })).toBeChecked();
-  await expect(page.getByText(/截图内容已填入作业内容，科目已切换为数学/)).toBeVisible();
+  await expect(confirmDialog).toContainText('完成口算练习');
+  await expect(confirmDialog).toContainText('订正错题');
+  await confirmDialog.getByRole('button', { name: '添加 2 条作业' }).click();
+
+  await expect(
+    page.getByRole('button', { name: '完成打卡：完成口算练习' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: '完成打卡：订正错题' }),
+  ).toBeVisible();
+  await expect(page.getByTestId('progress-count')).toContainText('0 / 2 项');
   await context.setOffline(false);
 });
 

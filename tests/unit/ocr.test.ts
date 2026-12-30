@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
   detectSubjectFromText,
+  extractRecognizedTasks,
   normalizeRecognizedHomeworkText,
+  toRecognizedTaskInputs,
 } from '../../src/domain/ocr';
 
 describe('截图 OCR 文本处理', () => {
@@ -41,6 +43,34 @@ describe('截图 OCR 文本处理', () => {
 
   it('只包含标题和杂点时返回空文本', () => {
     expect(normalizeRecognizedHomeworkText('作业内容：\n数学\n|\n')).toBe('');
+  });
+
+  it('按换行、编号和科目标题拆分多条作业', () => {
+    const items = extractRecognizedTasks(`数学
+1. 完成口算练习
+2、订正错题
+英语：朗读单词
+• 背诵课文`);
+
+    expect(items).toEqual([
+      { subject: 'math', content: '完成口算练习' },
+      { subject: 'math', content: '订正错题' },
+      { subject: 'english', content: '朗读单词' },
+      { subject: 'english', content: '背诵课文' },
+    ]);
+  });
+
+  it('没有识别到科目时保留空科目并回退到当前选择', () => {
+    const items = extractRecognizedTasks('完成口算\n整理书包');
+
+    expect(items).toEqual([
+      { subject: null, content: '完成口算' },
+      { subject: null, content: '整理书包' },
+    ]);
+    expect(toRecognizedTaskInputs(items, 'math', 'high')).toEqual([
+      { subject: 'math', content: '完成口算', priority: 'high' },
+      { subject: 'math', content: '整理书包', priority: 'high' },
+    ]);
   });
 });
 

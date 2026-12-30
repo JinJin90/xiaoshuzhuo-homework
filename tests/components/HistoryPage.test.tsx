@@ -102,5 +102,38 @@ describe('历史记录页面', () => {
       screen.getByRole('link', { name: /去整理今天的作业/ }),
     ).toHaveAttribute('href', '#/');
   });
+
+  it('单日详情区分待订正和已订正作业', async () => {
+    const { repository } = createTestRepository({ now: () => new Date(fixedDate) });
+    const pendingRevision = await repository.add('2026-12-29', {
+      subject: 'math',
+      content: '等待订正的口算',
+    });
+    const corrected = await repository.add('2026-12-29', {
+      subject: 'chinese',
+      content: '已经订正的课文',
+    });
+    await repository.setCompleted(pendingRevision.id, true);
+    await repository.requestRevision(pendingRevision.id);
+    await repository.setCompleted(corrected.id, true);
+    await repository.requestRevision(corrected.id);
+    await repository.setCompleted(corrected.id, true);
+
+    window.history.replaceState(null, '', '#/history/2026-12-29');
+    render(<App repository={repository} dateService={fixedDateService} />);
+
+    await screen.findByRole('heading', { name: '12月29日 · 星期二' });
+    const pendingItem = (await screen.findByText('等待订正的口算')).closest('li');
+    const correctedItem = screen.getByText('已经订正的课文').closest('li');
+
+    expect(within(pendingItem as HTMLElement).getByText('待订正')).toBeInTheDocument();
+    expect(
+      within(pendingItem as HTMLElement).getByText('待订正后重新打卡'),
+    ).toBeInTheDocument();
+    expect(within(correctedItem as HTMLElement).getByText('已订正')).toBeInTheDocument();
+    expect(
+      within(correctedItem as HTMLElement).getByText('订正完成于 18:30'),
+    ).toBeInTheDocument();
+  });
 });
 

@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -169,6 +169,58 @@ describe('作业内容截图识别', () => {
     });
     expect(screen.getByRole('radio', { name: '英语' })).toBeChecked();
     expect(recognize).toHaveBeenCalledTimes(2);
+  });
+
+  it('识别到多条作业时弹出确认框，确认后一次批量添加', async () => {
+    const user = userEvent.setup();
+    const recognize = vi.fn<ScreenshotOcrService['recognize']>(async () => ({
+      text: '数学\n1. 完成口算练习\n2. 订正错题',
+      subject: 'math',
+      confidence: 93,
+    }));
+    await renderPage(createOcrService(recognize));
+
+    await user.upload(screen.getByLabelText('选择作业截图'), screenshotFile);
+
+    const dialog = await screen.findByRole('dialog', { name: '识别到 2 条作业' });
+    expect(within(dialog).getByText('完成口算练习')).toBeInTheDocument();
+    expect(within(dialog).getByText('订正错题')).toBeInTheDocument();
+
+    await user.click(
+      within(dialog).getByRole('button', { name: '添加 2 条作业' }),
+    );
+
+    expect(
+      await screen.findByRole('button', { name: '完成打卡：完成口算练习' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: '完成打卡：订正错题' }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('progress-count')).toHaveTextContent('0 / 2 项');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('作业内容')).toHaveValue('');
+  });
+
+  it('多任务确认框选择先填入内容时保留输入并可手动调整', async () => {
+    const user = userEvent.setup();
+    const recognize = vi.fn<ScreenshotOcrService['recognize']>(async () => ({
+      text: '数学\n1. 完成口算练习\n2. 订正错题',
+      subject: 'math',
+      confidence: 91,
+    }));
+    await renderPage(createOcrService(recognize));
+
+    await user.upload(screen.getByLabelText('选择作业截图'), screenshotFile);
+    const dialog = await screen.findByRole('dialog', { name: '识别到 2 条作业' });
+    await user.click(within(dialog).getByRole('button', { name: '先填入内容' }));
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('作业内容')).toHaveValue(
+        '数学：完成口算练习\n数学：订正错题',
+      );
+    });
+    expect(screen.getByTestId('progress-count')).toHaveTextContent('0 / 0 项');
+    expect(screen.getByRole('radio', { name: '数学' })).toBeChecked();
   });
 });
 

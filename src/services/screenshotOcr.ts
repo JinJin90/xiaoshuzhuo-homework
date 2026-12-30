@@ -2,7 +2,9 @@ import Tesseract from 'tesseract.js';
 
 import {
   detectSubjectFromText,
+  extractRecognizedTasks,
   normalizeRecognizedHomeworkText,
+  type RecognizedTaskItem,
 } from '../domain/ocr';
 import type { Subject } from '../domain/task';
 
@@ -15,6 +17,7 @@ export interface ScreenshotOcrResult {
   text: string;
   subject: Subject | null;
   confidence: number;
+  items?: RecognizedTaskItem[];
 }
 
 export interface ScreenshotOcrService {
@@ -284,7 +287,10 @@ export const screenshotOcrService: ScreenshotOcrService = {
       report({ progress: 0.54, message: '正在识别作业文字' });
       const result = await worker.recognize(image);
       const rawText = result.data.text;
-      const text = normalizeRecognizedHomeworkText(rawText);
+      const items = extractRecognizedTasks(rawText);
+      const text = items.length
+        ? items.map((item) => item.content).join('\n')
+        : normalizeRecognizedHomeworkText(rawText);
 
       if (!text) {
         throw new ScreenshotOcrError(
@@ -298,6 +304,7 @@ export const screenshotOcrService: ScreenshotOcrService = {
         text,
         subject: detectSubjectFromText(rawText) ?? detectSubjectFromText(text),
         confidence: result.data.confidence,
+        items,
       };
     } catch (error) {
       if (error instanceof ScreenshotOcrError) {

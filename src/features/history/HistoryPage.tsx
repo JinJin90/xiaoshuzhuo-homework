@@ -23,9 +23,11 @@ import {
   formatHistoryDateFull,
 } from '../../domain/date';
 import {
+  PRIORITY_LABELS,
   SUBJECT_LABELS,
   getTaskProgress,
   type DaySummary,
+  type Priority,
   type Subject,
   type Task,
 } from '../../domain/task';
@@ -35,6 +37,12 @@ const SUBJECT_CLASS: Record<Subject, string> = {
   math: styles.math,
   english: styles.english,
   other: styles.other,
+};
+
+const PRIORITY_CLASS: Record<Priority, string> = {
+  high: styles.priorityHigh,
+  medium: styles.priorityMedium,
+  low: styles.priorityLow,
 };
 
 interface HistoryPageProps {
@@ -189,24 +197,44 @@ function TaskHistoryItem({ task }: { task: Task }) {
   const completedTime = task.completedAt
     ? formatCompletedTime(task.completedAt)
     : '';
+  const needsRevision = task.needsRevision;
 
   return (
-    <li className={`${styles.taskItem} ${task.completed ? styles.taskDone : ''}`}>
+    <li
+      className={`${styles.taskItem} ${
+        task.completed ? styles.taskDone : ''
+      } ${needsRevision ? styles.taskNeedsRevision : ''}`}
+    >
       <span
         className={`${styles.taskCheck} ${
           task.completed ? styles.taskCheckDone : ''
-        }`}
+        } ${needsRevision ? styles.taskCheckRevision : ''}`}
         aria-hidden="true"
       >
-        {task.completed ? <CheckIcon width="18" height="18" /> : null}
+        {task.completed ? (
+          <CheckIcon width="18" height="18" />
+        ) : needsRevision ? (
+          <RotateCcwIcon width="16" height="16" />
+        ) : null}
       </span>
       <div className={styles.taskBody}>
         <div className={styles.taskMeta}>
           <span className={`${styles.subject} ${SUBJECT_CLASS[task.subject]}`}>
             {SUBJECT_LABELS[task.subject]}
           </span>
+          <span
+            className={`${styles.priority} ${
+              PRIORITY_CLASS[task.priority]
+            }`}
+          >
+            {PRIORITY_LABELS[task.priority]}
+          </span>
           {task.completed ? (
-            <span className={styles.doneLabel}>已完成</span>
+            <span className={styles.doneLabel}>
+              {task.revisionCount > 0 ? '已订正' : '已完成'}
+            </span>
+          ) : needsRevision ? (
+            <span className={styles.revisionLabel}>待订正</span>
           ) : (
             <span className={styles.undoneLabel}>未完成</span>
           )}
@@ -217,8 +245,16 @@ function TaskHistoryItem({ task }: { task: Task }) {
         {task.completed ? (
           <>
             <ClockIcon width="15" height="15" />
-            {completedTime ? `完成于 ${completedTime}` : '已完成'}
+            {completedTime
+              ? `${
+                  task.revisionCount > 0 ? '订正完成于' : '完成于'
+                } ${completedTime}`
+              : task.revisionCount > 0
+                ? '已订正'
+                : '已完成'}
           </>
+        ) : needsRevision ? (
+          '待订正后重新打卡'
         ) : (
           '没有完成记录'
         )}

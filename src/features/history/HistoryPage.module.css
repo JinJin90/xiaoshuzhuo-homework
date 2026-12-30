@@ -363,6 +363,11 @@
   background: #f3faf6;
 }
 
+.taskNeedsRevision {
+  border-color: rgba(202, 122, 36, 0.28);
+  background: #fff8eb;
+}
+
 .taskCheck {
   display: grid;
   width: 34px;
@@ -380,6 +385,12 @@
   background: var(--color-success);
 }
 
+.taskCheckRevision {
+  color: #a7661d;
+  border-color: rgba(199, 120, 39, 0.28);
+  background: #fff2dc;
+}
+
 .taskBody {
   min-width: 0;
 }
@@ -387,6 +398,7 @@
 .taskMeta {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 7px;
   margin-bottom: 5px;
 }
@@ -399,6 +411,31 @@
   border-radius: 8px;
   font-size: 0.7rem;
   font-weight: 800;
+}
+
+.priority {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+.priorityHigh {
+  color: #a24434;
+  background: #fde7df;
+}
+
+.priorityMedium {
+  color: #5f716a;
+  background: #edf1ef;
+}
+
+.priorityLow {
+  color: #7b6940;
+  background: #f4eedf;
 }
 
 .chinese {
@@ -422,7 +459,8 @@
 }
 
 .doneLabel,
-.undoneLabel {
+.undoneLabel,
+.revisionLabel {
   font-size: 0.7rem;
   font-weight: 800;
 }
@@ -433,6 +471,10 @@
 
 .undoneLabel {
   color: #a47428;
+}
+
+.revisionLabel {
+  color: #ad6418;
 }
 
 .taskContent {
@@ -454,6 +496,11 @@
 
 .taskDone .taskTime {
   color: var(--color-success);
+  font-weight: 700;
+}
+
+.taskNeedsRevision .taskTime {
+  color: #9b5c15;
   font-weight: 700;
 }
 

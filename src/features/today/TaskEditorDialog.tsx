@@ -8,9 +8,12 @@ import {
 } from '../../components/icons';
 import { getStorageErrorMessage } from '../../data/errors';
 import {
+  PRIORITY_LABELS,
+  PRIORITY_VALUES,
   SUBJECT_LABELS,
   SUBJECT_VALUES,
   validateTaskInput,
+  type Priority,
   type Subject,
   type Task,
   type TaskInput,
@@ -31,6 +34,7 @@ export function TaskEditorDialog({
   onSave,
 }: TaskEditorDialogProps) {
   const [subject, setSubject] = useState<Subject>(task.subject);
+  const [priority, setPriority] = useState<Priority>(task.priority);
   const [content, setContent] = useState(task.content);
   const [fieldErrors, setFieldErrors] = useState<TaskInputErrors>({});
   const [saving, setSaving] = useState(false);
@@ -65,7 +69,7 @@ export function TaskEditorDialog({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const validation = validateTaskInput({ subject, content });
+    const validation = validateTaskInput({ subject, content, priority });
 
     if (!validation.ok) {
       setSaveError(null);
@@ -147,6 +151,47 @@ export function TaskEditorDialog({
             {fieldErrors.subject ? (
               <p className={formStyles.fieldError} role="alert">
                 {fieldErrors.subject}
+              </p>
+            ) : null}
+          </fieldset>
+
+          <fieldset className={styles.fieldset}>
+            <legend className={formStyles.label}>优先级</legend>
+            <div className={formStyles.priorityGrid}>
+              {PRIORITY_VALUES.map((value) => {
+                const selected = priority === value;
+
+                return (
+                  <label
+                    key={value}
+                    className={`${formStyles.priorityOption} ${
+                      selected ? formStyles.prioritySelected : ''
+                    } ${formStyles[value]}`}
+                  >
+                    <input
+                      type="radio"
+                      name="edit-priority"
+                      value={value}
+                      checked={selected}
+                      onChange={() => {
+                        setPriority(value);
+                        setFieldErrors((current) => ({
+                          ...current,
+                          priority: undefined,
+                        }));
+                        setSaveError(null);
+                      }}
+                      className="sr-only"
+                    />
+                    <span className={formStyles.priorityDot} aria-hidden="true" />
+                    <span>{PRIORITY_LABELS[value]}</span>
+                  </label>
+                );
+              })}
+            </div>
+            {fieldErrors.priority ? (
+              <p className={formStyles.fieldError} role="alert">
+                {fieldErrors.priority}
               </p>
             ) : null}
           </fieldset>

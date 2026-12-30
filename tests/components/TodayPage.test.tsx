@@ -130,8 +130,17 @@ describe('今日作业页面', () => {
       getDateKeys: () => delegate.getDateKeys(),
       getDaySummary: (dateKey) => delegate.getDaySummary(dateKey),
       setCompleted: (id, completed) => delegate.setCompleted(id, completed),
+      requestRevision: (id) => delegate.requestRevision(id),
+      reorder: (dateKey, orderedIds) => delegate.reorder(dateKey, orderedIds),
       update: (id, draft) => delegate.update(id, draft),
       remove: (id) => delegate.remove(id),
+      addMany: async (dateKey: string, drafts: readonly TaskDraft[]) => {
+        if (shouldFail) {
+          shouldFail = false;
+          throw new Error('QuotaExceededError');
+        }
+        return delegate.addMany(dateKey, drafts);
+      },
       add: async (dateKey: string, draft: TaskDraft) => {
         if (shouldFail) {
           shouldFail = false;
@@ -166,9 +175,12 @@ describe('今日作业页面', () => {
     let shouldFail = true;
     const flakyRepository: TaskRepository = {
       add: (dateKey, draft) => delegate.add(dateKey, draft),
+      addMany: (dateKey, drafts) => delegate.addMany(dateKey, drafts),
       update: (id, draft) => delegate.update(id, draft),
       remove: (id) => delegate.remove(id),
       setCompleted: (id, completed) => delegate.setCompleted(id, completed),
+      requestRevision: (id) => delegate.requestRevision(id),
+      reorder: (dateKey, orderedIds) => delegate.reorder(dateKey, orderedIds),
       getDateKeys: () => delegate.getDateKeys(),
       getDaySummary: (dateKey) => delegate.getDaySummary(dateKey),
       getByDate: async (dateKey: string): Promise<Task[]> => {

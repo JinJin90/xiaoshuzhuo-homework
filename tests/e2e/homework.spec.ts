@@ -52,6 +52,7 @@ async function seedHistory(page: Page) {
       content: string,
       completed: boolean,
       hour: number,
+      position: number,
     ) => {
       const timestamp = new Date(2026, 11, 1, hour, 0, 0).toISOString();
       return {
@@ -59,8 +60,13 @@ async function seedHistory(page: Page) {
         dateKey,
         subject: 'math',
         content,
+        priority: 'medium',
+        position,
         completed,
         completedAt: completed ? timestamp : null,
+        needsRevision: false,
+        revisionCount: 0,
+        revisionRequestedAt: null,
         createdAt: timestamp,
         updatedAt: timestamp,
       };
@@ -69,15 +75,42 @@ async function seedHistory(page: Page) {
     await new Promise<void>((resolve, reject) => {
       const transaction = database.transaction('tasks', 'readwrite');
       const store = transaction.objectStore('tasks');
-      store.put(makeTask('e2e-today-1', dateKeys.today, '今天的口算', false, 8));
-      store.put(makeTask('e2e-today-2', dateKeys.today, '今天的阅读', false, 9));
       store.put(
-        makeTask('e2e-yesterday-1', dateKeys.yesterday, '昨天的朗读', true, 10),
+        makeTask('e2e-today-1', dateKeys.today, '今天的口算', false, 8, 0),
       );
       store.put(
-        makeTask('e2e-yesterday-2', dateKeys.yesterday, '昨天的整理', false, 11),
+        makeTask('e2e-today-2', dateKeys.today, '今天的阅读', false, 9, 1),
       );
-      store.put(makeTask('e2e-older-1', dateKeys.older, '前天的古诗', true, 12));
+      store.put(
+        makeTask(
+          'e2e-yesterday-1',
+          dateKeys.yesterday,
+          '昨天的朗读',
+          true,
+          10,
+          0,
+        ),
+      );
+      store.put(
+        makeTask(
+          'e2e-yesterday-2',
+          dateKeys.yesterday,
+          '昨天的整理',
+          false,
+          11,
+          1,
+        ),
+      );
+      store.put(
+        makeTask(
+          'e2e-older-1',
+          dateKeys.older,
+          '前天的古诗',
+          true,
+          12,
+          0,
+        ),
+      );
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error);
     });

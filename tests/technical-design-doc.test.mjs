@@ -59,3 +59,17 @@ test('产品与技术方案包含本地截图识别能力并保持隐私边界',
   assert.match(planContent, /原图只在当前页面内存中处理，不上传到远端/);
   assert.match(planContent, /截图本身不进入缓存/);
 });
+
+test('产品与技术方案覆盖多任务、优先级、排序和订正返修', async () => {
+  const [productContent, planContent] = await Promise.all([
+    readFile(productPath, 'utf8'),
+    readFile(planPath, 'utf8'),
+  ]);
+
+  assert.match(productContent, /优先级提供“优先、普通、稍后”/);
+  assert.match(productContent, /作业卡片支持上下拖动排序/);
+  assert.match(productContent, /标记待订正/);
+  assert.match(planContent, /revisionCount: number/);
+  assert.match(planContent, /\[dateKey\+position\]/);
+  assert.match(planContent, /Dexie 当前 schema 版本为 v2/);
+});
