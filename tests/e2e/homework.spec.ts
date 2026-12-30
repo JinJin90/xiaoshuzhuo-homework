@@ -210,6 +210,33 @@ test('今日作业、打卡、持久化和历史回顾在完整流程中正常',
     .getByRole('link', { name: '历史记录' })
     .click();
   await expect(page.getByRole('heading', { name: '历史记录' })).toBeVisible();
+  const historyHeaderMetrics = await page
+    .locator('section[aria-labelledby="history-title"]')
+    .evaluate((section) => {
+      const paragraphs = section.querySelectorAll('p');
+      const countElement = Array.from(section.children).find((child) =>
+        child.textContent?.includes('已记录'),
+      );
+
+      return {
+        title: Number.parseFloat(
+          getComputedStyle(section.querySelector('h1') as HTMLElement).fontSize,
+        ),
+        kicker: Number.parseFloat(
+          getComputedStyle(paragraphs[0]).fontSize,
+        ),
+        subtitle: Number.parseFloat(
+          getComputedStyle(paragraphs[1]).fontSize,
+        ),
+        count: Number.parseFloat(
+          getComputedStyle(countElement as HTMLElement).fontSize,
+        ),
+      };
+    });
+  expect(historyHeaderMetrics.title).toBeLessThanOrEqual(27);
+  expect(historyHeaderMetrics.kicker).toBeLessThanOrEqual(11);
+  expect(historyHeaderMetrics.subtitle).toBeLessThanOrEqual(13);
+  expect(historyHeaderMetrics.count).toBeLessThanOrEqual(11);
   const todayRecord = page.getByRole('link', { name: /查看 今天 的记录/ });
   await expect(todayRecord).toContainText('2 / 2 项完成');
   await expect(todayRecord).toContainText('全部完成');

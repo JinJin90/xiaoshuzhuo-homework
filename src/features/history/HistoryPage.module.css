@@ -1,35 +1,35 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 12px;
 }
 
 .hero,
 .detailHero {
   position: relative;
   overflow: hidden;
-  padding: clamp(26px, 4vw, 40px);
+  padding: 14px 18px;
   border: 1px solid rgba(36, 107, 85, 0.12);
-  border-radius: 32px;
+  border-radius: 18px;
   background:
     linear-gradient(135deg, rgba(255, 253, 248, 0.98), rgba(241, 247, 236, 0.96)),
     var(--color-surface);
-  box-shadow: var(--shadow-hero);
+  box-shadow: 0 8px 22px rgba(36, 68, 56, 0.07);
 }
 
 .hero {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 14px;
 }
 
 .heroShape {
   position: absolute;
-  top: -96px;
+  top: -48px;
   right: 10%;
-  width: 240px;
-  height: 240px;
+  width: 120px;
+  height: 120px;
   border-radius: 999px;
   background: rgba(233, 166, 66, 0.12);
   pointer-events: none;
@@ -44,45 +44,51 @@
 .kicker {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin: 0 0 12px;
+  gap: 4px;
+  margin: 0 0 4px;
   color: var(--color-primary);
-  font-size: 0.76rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.1em;
+}
+
+.kicker svg {
+  width: 13px;
+  height: 13px;
 }
 
 .title,
 .detailTitle {
   margin: 0;
   color: var(--color-ink);
-  font-size: clamp(2rem, 4.4vw, 3.45rem);
-  line-height: 1.08;
-  letter-spacing: -0.045em;
+  font-size: clamp(1.35rem, 1.8vw, 1.65rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
 }
 
 .subtitle,
 .detailDate {
   max-width: 560px;
-  margin: 14px 0 0;
+  margin: 6px 0 0;
   color: var(--color-muted);
-  line-height: 1.65;
+  font-size: 0.76rem;
+  line-height: 1.42;
 }
 
 .dayCount {
   flex: 0 0 auto;
-  padding: 11px 15px;
+  padding: 5px 9px;
   color: var(--color-primary-strong);
   border: 1px solid rgba(36, 107, 85, 0.14);
-  border-radius: 16px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.74);
-  font-size: 0.84rem;
+  font-size: 0.68rem;
   font-weight: 700;
   backdrop-filter: blur(10px);
 }
 
 .dayCount strong {
-  font-size: 1.1rem;
+  font-size: 0.88rem;
 }
 
 .dayList,
@@ -560,8 +566,8 @@
 @media (max-width: 520px) {
   .hero,
   .detailHero {
-    padding: 24px 20px;
-    border-radius: 26px;
+    padding: 12px 14px;
+    border-radius: 16px;
   }
 
   .dayCard {
